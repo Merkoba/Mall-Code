@@ -528,11 +528,11 @@ a.clean-link:hover {
 .settings-picker-item {
     width: 100%;
     text-transform: capitalize;
+    cursor: pointer;
 }
 
 .settings-picker-item:hover {
-    text-decoration: underline;
-    cursor: pointer;
+    color: #c4fcea;
 }
 
 .Msg-titlebar {
