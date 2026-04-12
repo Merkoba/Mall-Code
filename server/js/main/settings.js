@@ -178,9 +178,14 @@ App.setup_settings = () => {
     if (App.picker_menu_on) {
       if (e.key === `ArrowUp`) {
         App.picker_menu_up()
+        e.preventDefault()
       }
       else if (e.key === `ArrowDown`) {
         App.picker_menu_down()
+        e.preventDefault()
+      }
+      else if (e.key === `Enter`) {
+        e.preventDefault()
       }
     }
   })
@@ -383,4 +388,5 @@ App.picker_menu_down = () => {
 
 App.picker_menu_select = () => {
   let [els, index] = App.get_picker_menu_index()
+  els[index].click()
 }
