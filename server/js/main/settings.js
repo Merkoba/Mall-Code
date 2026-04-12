@@ -182,7 +182,12 @@ App.setup_settings = () => {
       else if (e.key === `ArrowDown`) {
         App.picker_menu_down()
       }
-      else if (e.key === `Enter`) {
+    }
+  })
+
+  DOM.ev(window, `keyup`, (e) => {
+    if (App.picker_menu_on) {
+      if (e.key === `Enter`) {
         App.picker_menu_select()
       }
     }
@@ -223,8 +228,7 @@ App.make_settings_msg = (args = {}) => {
     titlebar_class: `blue`,
     enable_titlebar: true,
     after_show: (instance) => {
-      App.picker_menu_on = args
-
+      App.picker_menu_on = instance
       let els = DOM.els(`.settings-picker-item`, instance.content)
 
       for (let item of els) {
@@ -347,13 +351,36 @@ App.show_iambic_picker = () => {
   App.msg_iambic.show()
 }
 
+App.get_picker_menu_index = () => {
+  let els = DOM.els(`.settings-picker-item`, App.picker_menu_on.content)
+
+  if (els.length <= 1) {
+    return
+  }
+
+  return [els, els.findIndex(el => el.classList.contains(`selected`))]
+}
+
 App.picker_menu_up = () => {
+  let [els, index] = App.get_picker_menu_index()
+
+  if (index > 0) {
+    els[index].classList.remove(`selected`)
+    els[index - 1].classList.add(`selected`)
+    els[index - 1].scrollIntoView({block: `center`})
+  }
 }
 
 App.picker_menu_down = () => {
+  let [els, index] = App.get_picker_menu_index()
 
+  if (index < els.length - 1) {
+    els[index].classList.remove(`selected`)
+    els[index + 1].classList.add(`selected`)
+    els[index + 1].scrollIntoView({block: `center`})
+  }
 }
 
 App.picker_menu_select = () => {
-
+  let [els, index] = App.get_picker_menu_index()
 }
