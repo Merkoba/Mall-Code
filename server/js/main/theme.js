@@ -88,6 +88,9 @@ App.get_theme = (zone, force = false) => {
   App.highlight_color = App.colorlib.get_lighter_or_darker(bg_val, 0.1)
   App.set_css_var(`highlight_color`, App.highlight_color)
 
+  App.highlight_contrast = App.colorlib.get_lighter_or_darker(App.highlight_color, 0.1)
+  App.set_css_var(`highlight_contrast`, App.highlight_contrast)
+
   App.theme_cache = theme
 
   if (App.particles_material) {
@@ -177,4 +180,8 @@ App.refresh_background = () => {
   }
 
   App.set_css_var(`bg_color`, App.bg_color)
+}
+
+App.hsl_opacity = (val, opacity) => {
+  return val.replace(`hsl(`, `hsla(`).replace(`)`, `, ${opacity})`)
 }
