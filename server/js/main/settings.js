@@ -247,7 +247,7 @@ App.make_settings_msg = (args = {}) => {
     },
     after_close: () => {
       App.picker_menu_on = undefined
-    }
+    },
   })
 
   let lc = DOM.create(`div`, `flex-column-center settings-picker`)
