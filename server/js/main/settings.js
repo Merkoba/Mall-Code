@@ -176,43 +176,68 @@ App.setup_settings = () => {
 }
 
 App.setup_scripts = () => {
-  App.msg_script = App.make_settings_msg(App.scripts, `Scripts`, (value) => {
-    App.msg_script.close()
-    App.check_save_settings({script: value})
+  App.msg_script = App.make_settings_msg({
+    selected: () => App.script,
+    items: App.scripts,
+    title: `Scripts`,
+    action: (value) => {
+      App.msg_script.close()
+      App.check_save_settings({script: value})
+    },
   })
 }
 
 App.setup_iambic = () => {
-  App.msg_iambic = App.make_settings_msg(App.iambic_modes, `Iambic`, (value) => {
-    App.msg_iambic.close()
-    App.check_save_settings({iambic_mode: value})
+  App.msg_iambic = App.make_settings_msg({
+    selected: () => App.iambic_mode,
+    items: App.iambic_modes,
+    title: `Iambic`,
+    action: (value) => {
+      App.msg_iambic.close()
+      App.check_save_settings({iambic_mode: value})
+    },
   })
 }
 
-App.make_settings_msg = (items, title, action) => {
+App.make_settings_msg = (args = {}) => {
+  let def_args = {}
+  Shared.def_args(def_args, args)
+
   let msg = Msg.factory({
     window_x: `none`,
     center_titlebar: true,
     titlebar_class: `blue`,
     enable_titlebar: true,
+    after_show: (instance) => {
+      let els = DOM.els(`.settings-picker-item`, instance.content)
+
+      for (let item of els) {
+        if (item.textContent === args.selected()) {
+          item.classList.add(`selected`)
+        }
+        else {
+          item.classList.remove(`selected`)
+        }
+      }
+    },
   })
 
   let lc = DOM.create(`div`, `flex-column-center settings-picker`)
 
-  for (let value of Object.keys(items)) {
+  for (let value of Object.keys(args.items)) {
     let item = DOM.create(`div`, `settings-picker-item`)
     item.textContent = value
-    item.title = items[value].title
+    item.title = args.items[value].title
 
     DOM.ev(item, `click`, () => {
-      action(value)
+      args.action(value)
     })
 
     lc.append(item)
   }
 
   msg.set(lc)
-  msg.set_title(title)
+  msg.set_title(args.title)
   return msg
 }
 

@@ -522,6 +522,7 @@ a.clean-link:hover {
     font-size: 18px;
     overflow: auto;
     user-select: none;
+    min-width: 120px;
 }
 
 .settings-picker-item {
@@ -536,4 +537,8 @@ a.clean-link:hover {
 
 .Msg-titlebar {
     user-select: none !important;
+}
+
+.selected {
+    background-color: rgb(58, 80, 110);
 }
