@@ -145,7 +145,6 @@ body, html {
 }
 
 .dial-menu-item:hover {
-    font-weight: bold;
     background-color: var(--highlight_contrast);
 }
 
