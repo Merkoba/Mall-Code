@@ -173,6 +173,20 @@ App.setup_settings = () => {
   DOM.ev(`#iambic-settings-btn`, `click`, App.show_iambic_picker)
   App.setup_scripts()
   App.setup_iambic()
+
+  DOM.ev(window, `keydown`, (e) => {
+    if (App.picker_menu_on) {
+      if (e.key === `ArrowUp`) {
+        App.picker_menu_up()
+      }
+      else if (e.key === `ArrowDown`) {
+        App.picker_menu_down()
+      }
+      else if (e.key === `Enter`) {
+        App.picker_menu_select()
+      }
+    }
+  })
 }
 
 App.setup_scripts = () => {
@@ -209,6 +223,8 @@ App.make_settings_msg = (args = {}) => {
     titlebar_class: `blue`,
     enable_titlebar: true,
     after_show: (instance) => {
+      App.picker_menu_on = args
+
       let els = DOM.els(`.settings-picker-item`, instance.content)
 
       for (let item of els) {
@@ -220,6 +236,9 @@ App.make_settings_msg = (args = {}) => {
         }
       }
     },
+    after_close: () => {
+      App.picker_menu_on = undefined
+    }
   })
 
   let lc = DOM.create(`div`, `flex-column-center settings-picker`)
@@ -326,4 +345,15 @@ App.show_script_picker = () => {
 
 App.show_iambic_picker = () => {
   App.msg_iambic.show()
+}
+
+App.picker_menu_up = () => {
+}
+
+App.picker_menu_down = () => {
+
+}
+
+App.picker_menu_select = () => {
+
 }
