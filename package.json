@@ -1,6 +1,6 @@
 {
   "name": "mallcode",
-  "version": "29.0.0",
+  "version": "29.1.0",
   "description": "A multi-user morse code system",
   "main": "server.js",
   "scripts": {

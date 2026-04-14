@@ -37,6 +37,13 @@ Shared.prosigns = {
   "...---...": `SOS`,
   "-...-.-": `BK`,
   "-.-..-..": `CL`,
+  ".-.-.": `AR`,
+  "-...-": `BT`,
+  ".-...": `AS`,
+  "-.--.": `KN`,
+  "...-.-": `SK`,
+  "-.-.-": `CT`,
+  "........": `ERROR`,
 }
 
 Shared.dictionaries = {
@@ -101,12 +108,9 @@ Shared.dictionaries = {
     "---.": `Ö`,
     "..--": `Ü`,
     "----": `CH`,
-    "...-.-": `SK`,
-    "-.-.-": `CT`,
     ".-..-.": `"`,
     "-.-..": `Ç`,
     ".-..-": `È`,
-    "........": `ERROR`,
     ".--..": `Þ`,
     "..--.": `Ð`,
     ".-.-..": `¶`,
@@ -283,7 +287,7 @@ Shared.dictionaries = {
     "-.": `न`,
     "---": `ओ`,
     ".--.": `प`,
-    "--.-": `क़`,
+    "--.-": `क़`,
     ".-.": `र`,
     "...": `स`,
     "-": `त`,
@@ -292,7 +296,7 @@ Shared.dictionaries = {
     ".--": `व`,
     "-..-": `क्ष`,
     "-.--": `य`,
-    "--..": `ज़`,
+    "--..": `ज़`,
   },
   korean: {
     ".-..": `ㄱ`,
@@ -472,7 +476,7 @@ Shared.def_script = Shared.dictionaries[Shared.default_script]
 
 Shared.get_letter = (script, sequence) => {
   let dictionary = Shared.dictionaries[script || Shared.default_script] || Shared.def_script
-  return dictionary[sequence] || Shared.def_script[sequence] || Shared.prosigns[sequence] || ``
+  return Shared.prosigns[sequence] || dictionary[sequence] || Shared.def_script[sequence] || ``
 }
 
 Shared.lock_time = 3000
