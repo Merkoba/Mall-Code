@@ -82,7 +82,12 @@ module.exports = (App) => {
     let user = App.anti_spam_users[ws.ip]
 
     if (!user) {
-      return
+      App.anti_spam_users[ws.ip] = {
+        level: 0,
+        banned: false,
+        banned_until: 0,
+      }
+      user = App.anti_spam_users[ws.ip]
     }
 
     user.banned = true

@@ -45,6 +45,19 @@ module.exports = (App) => {
           return
         }
 
+        if (signal === `BAN`) {
+          if (data.pass !== App.admin_pass) {
+            return
+          }
+
+          App.wss.clients.forEach((c) => {
+            if (c.username === data.username) {
+              App.anti_spam_ban(c, typeof data.minutes === `number` ? data.minutes : 60)
+            }
+          })
+          return
+        }
+
         if (![`DOWN`, `UP`, `LETTER`, `WORD`].includes(signal)) {
           return
         }

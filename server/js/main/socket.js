@@ -277,3 +277,9 @@ App.on_users = (data) => {
 
   App.refresh_info()
 }
+
+App.ban = (username, minutes = 60) => {
+  if (App.ws && (App.ws.readyState === WebSocket.OPEN)) {
+    App.ws.send(JSON.stringify({type: `BAN`, username, minutes, pass: App.admin_pass || `admin`}))
+  }
+}
