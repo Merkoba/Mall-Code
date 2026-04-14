@@ -36,6 +36,7 @@ Shared.prosigns = {
   "-..---": `DO`,
   "...---...": `SOS`,
   "-...-.-": `BK`,
+  "-.-..-..": `CL`,
 }
 
 Shared.dictionaries = {
