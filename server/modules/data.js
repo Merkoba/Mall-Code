@@ -136,4 +136,21 @@ module.exports = (App) => {
 
     App.i.fs.writeFileSync(App.data_file, JSON.stringify(data_to_save, null, 2), `utf8`)
   }
+
+  App.get_admin_data = () => {
+    App.admin_pass = process.env.ADMIN_PASS || `admin`
+
+    try {
+      let file = App.i.path.join(App.dirname, `admin.json`)
+      if (App.i.fs.existsSync(file)) {
+        let data = JSON.parse(App.i.fs.readFileSync(file, `utf8`))
+        if (data.admin_password) {
+          App.admin_pass = data.admin_password
+        }
+      }
+    }
+    catch (err) {
+      console.error(`Error loading admin.json:`, err)
+    }
+  }
 }

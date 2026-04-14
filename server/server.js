@@ -119,6 +119,9 @@ App.start_server = () => {
     if (filename === `sekrits.json`) {
       App.get_sekrits()
     }
+    else if (filename === `admin.json`) {
+      App.get_admin_data()
+    }
   })
 
   App.i.fs.watch(App.i.path.join(__dirname, `..`), (event, filename) => {
@@ -132,6 +135,7 @@ App.get_version()
 App.get_words()
 App.get_zone_data()
 App.get_sekrits()
+App.get_admin_data()
 App.setup_sockets()
 App.setup_server()
 App.start_anti_spam()
