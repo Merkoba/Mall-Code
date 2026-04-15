@@ -178,14 +178,19 @@ module.exports = (App) => {
       z_state.control_start_time = now
     }
 
-    if ((now - z_state.control_start_time) > (App.spam_limit * 1000)) {
+    let user_count = App.get_zone_sockets(ws.zone).length
+    let spam_limit = user_count <= 1 ? App.spam_limit * 3 : App.spam_limit
+
+    if ((now - z_state.control_start_time) > (spam_limit * 1000)) {
       App.blocked_ips[ws.ip] = now + App.block_seconds * 1000
       App.force_release(ws, ws.zone)
       ws.close(1008, `Spam detected`)
       return true
     }
 
-    if ((now - z_state.takeover_time) > (App.transmission_limit * 1000)) {
+    let spam_limit_2 = user_count <= 1 ? App.transmission_limit * 3 : App.transmission_limit
+
+    if ((now - z_state.takeover_time) > (spam_limit_2 * 1000)) {
       App.blocked_ips[ws.ip] = now + App.soft_block_seconds * 1000
       App.force_release(ws, ws.zone)
       ws.close(1008, `Spam detected`)

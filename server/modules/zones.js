@@ -169,4 +169,16 @@ module.exports = (App) => {
       App.get_zone_echo(zone)
     }
   }
+
+  App.get_zone_sockets = (zone) => {
+    let sockets = []
+
+    App.wss.clients.forEach((c) => {
+      if ((c.readyState === WebSocket.OPEN) && (c.zone === zone)) {
+        sockets.push(c)
+      }
+    })
+
+    return sockets
+  }
 }
