@@ -12,7 +12,7 @@ module.exports = (App) => {
       return 0
     }
 
-    let active_users = App.sockets().size
+    let active_users = App.open_sockets().length
     let user_multiplier = active_users / 3
 
     if (user_multiplier > 1) {

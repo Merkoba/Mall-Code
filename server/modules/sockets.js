@@ -254,14 +254,12 @@ module.exports = (App) => {
       count_global,
     })
 
-    App.sockets().forEach((client) => {
-      if (client.readyState === WebSocket.OPEN) {
-        if (client.zone === zone) {
-          client.send(zone_msg)
-        }
-        else {
-          client.send(global_msg)
-        }
+    App.open_sockets().forEach((client) => {
+      if (client.zone === zone) {
+        client.send(zone_msg)
+      }
+      else {
+        client.send(global_msg)
       }
     })
   }
