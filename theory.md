@@ -4,15 +4,15 @@ In other words, there is effort and time required to produce a message.
 
 Since time is part of the equation, any letter or word sent will need the appropriate durations, gaps, delays, to make it through. It won't be sent in milliseconds like with normal text chat systems.
 
-This means that even if a user installs an extension to type the morse code for them or use a program to do this automatically, time will still be involved. Bots wouldn't be able to send or read thousands of words in seconds, instead they read one word.
+This means that even if a tuner installs an extension to type the morse code for them or use a program to do this automatically, time will still be involved. Bots wouldn't be able to send or read thousands of words in seconds, instead they read one word.
 
 ---
 
-The morse code communication allows users to show their skill level.
+The morse code communication allows tuners to show their skill level.
 
-Skilled users will type faster, with less errors. They could be found in the higher speed zones.
+Skilled tuners will type faster, with less errors. They could be found in the higher speed zones.
 
-More skilled users can incorporate obscure characters apart from a-z to adorn their messages.
+More skilled tuners can incorporate obscure characters apart from a-z to adorn their messages.
 
 So `Mall Code` allows gauging cognitive abilities while simply engaging in communication.
 
@@ -22,15 +22,15 @@ For instance you might want to sign your message with a nice name like:
 
 ---
 
-Being a harder and slower mode of communication filters out types of communication users might not desire at that point, like low effort hate, violence, confusion, hostility, or time-wasting messages.
+Being a harder and slower mode of communication filters out types of communication tuners might not desire at that point, like low effort hate, violence, confusion, hostility, or time-wasting messages.
 
 And it gives cleanly produced words more weight and meaning.
 
 ---
 
-Connecting this to a social media system, like `Bluesky`, allows users to broadcast messages that could have meaning to other users.
+Connecting this to a social media system, like `Bluesky`, allows tuners to broadcast messages that could have meaning to other tuners.
 
-Not all words are broadcasted, to avoid allowing users from sending problematic words, instead some words are manually whitelisted by adding them to a text file.
+Not all words are broadcasted, to avoid allowing tuners from sending problematic words, instead some words are manually whitelisted by adding them to a text file.
 
 ![](server/img/posts_2.png)
 
@@ -66,7 +66,7 @@ If connected to a universal system, organizations can listen to specific zones f
 
 ---
 
-Special hardware can allow users to send morse code messages. For instance, a user might have a special network-enabled pen, or any object they can tap, and send something specific, maybe to a certain zone. This can be useful in emergency scenarios.
+Special hardware can allow tuners to send morse code messages. For instance, a tuner might have a special network-enabled pen, or any object they can tap, and send something specific, maybe to a certain zone. This can be useful in emergency scenarios.
 
 ---
 
@@ -84,11 +84,11 @@ Streamers and organizations could start taking over some zones, or become associ
 
 This can be connected to an `imaginarium` to build structures in zones.
 
-For instance if a user is able to write `cemetery` in `K6`, then an AI system would build a cemetery 3D structure in that zone in some sort of walkable video game, maybe a `VR` experience.
+For instance if a tuner is able to write `cemetery` in `K6`, then an AI system would build a cemetery 3D structure in that zone in some sort of walkable video game, maybe a `VR` experience.
 
-This allows users to have a say into what exists or what is happening in certain zones, limited by their initiative, and being able to write the words in time.
+This allows tuners to have a say into what exists or what is happening in certain zones, limited by their initiative, and being able to write the words in time.
 
-A user might be able to tap `coke` in the zone, making them now eligible to receive a nice cold `coca cola` drink.
+A tuner might be able to tap `coke` in the zone, making them now eligible to receive a nice cold `coca cola` drink.
 
 ---
 
@@ -116,7 +116,7 @@ Now consider what that means in an online multi-user morse code system.
 
 The unlockable zones make the system more exciting.
 
-Once a user inputs a secret word they unlock a special zone.
+Once a tuner inputs a secret word they unlock a special zone.
 
 These will remain unlocked and available at the `Zone Map`.
 
@@ -130,21 +130,21 @@ The skill ceiling is high.
 
 Fast morse code typers could be found in the high speed zones (7, 8, 9).
 
-Users who are learning or practicing could start on slower speed zones.
+Tuners who are learning or practicing could start on slower speed zones.
 
-This allows users to engage in zones with people of their current skill level.
+This allows tuners to engage in zones with people of their current skill level.
 
-Learners can observe high speed users talk among each other while rarely interacting.
+Learners can observe high speed tuners talk among each other while rarely interacting.
 
-This also allows high speed users to go to slower zones to help people sharpen their skill.
+This also allows high speed tuners to go to slower zones to help people sharpen their skill.
 
 ---
 
 `Morse Code` is heavily based on sound.
 
-Witnessing other skilled users, listening to how they form the words, can help users solidify their morse code skills.
+Witnessing other skilled tuners, listening to how they form the words, can help tuners solidify their morse code skills.
 
-Each user has a semi-unique name, color, and sound. It gives them some personality.
+Each tuner has a semi-unique name, color, and sound. It gives them some personality.
 
 So on group conversations, it's easier to know who's currently talking.
 
@@ -168,6 +168,6 @@ And detecting and understanding the exploits to patch them.
 
 ---
 
-The combat mechanic adds another target to practice morse code.
+The combat mechanic to fight jammers adds another target to practice morse code.
 
 This can be expanded more.

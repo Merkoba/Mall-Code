@@ -14,9 +14,9 @@ Each zone has its own theme.
 
 The zones remember the words.
 
-You might encounter other users.
+You might encounter other tuners.
 
-Each user has a personality.
+Each tuner has a personality.
 
 ---
 

@@ -198,8 +198,9 @@ App.get_about_text = () => {
   Each zone has its own theme.
   The zones remember the words.
   There's also sekrit zones and anomalies.
-  You might encounter other users.
-  Each user has a personality.
+  You might encounter other tuners.
+  Each tuner has a personality.
+  Be careful of jammers 🤖
   Iambic: LCtrl/RCtrl, Z/X, Left/Right.
   Developed by Merkoba in 2026.`
 }
