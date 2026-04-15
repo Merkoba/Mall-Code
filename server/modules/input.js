@@ -18,7 +18,9 @@ module.exports = (App) => {
     let msg_down = JSON.stringify({type: `DOWN`, username: ws.username})
 
     App.zone_sockets(ws.zone).forEach((client) => {
-      client.send(msg_down)
+      if (client !== ws) {
+        client.send(msg_down)
+      }
     })
   }
 
@@ -55,7 +57,9 @@ module.exports = (App) => {
       let msg_up = JSON.stringify({type: `UP`, username: ws.username, sequence: z_state.current_sequence, script: z_state.current_script || App.shared.default_script})
 
       App.zone_sockets(ws.zone).forEach((client) => {
-        client.send(msg_up)
+        if (client !== ws) {
+          client.send(msg_up)
+        }
       })
 
       let min_u = z_state.settings.unit_duration * 0.8
