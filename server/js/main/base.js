@@ -106,7 +106,7 @@ App.setup_events = () => {
     App.handle_press(e)
   })
 
-  DOM.ev(document.documentElement, `click`, () => {
+  DOM.evs(document.documentElement, [`click`, `touchstart`], () => {
     App.init_audio()
   })
 
