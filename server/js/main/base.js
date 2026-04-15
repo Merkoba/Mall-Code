@@ -45,7 +45,6 @@ App.words = []
 App.sequence = `above`
 App.current_letters = []
 App.sekrit_zones = new Set()
-App.repo = `github.com/Merkoba/Mall-Code`
 App.join_sound = true
 App.leave_sound = true
 App.bg_color = `black`
@@ -202,8 +201,7 @@ App.get_about_text = () => {
   You might encounter other users.
   Each user has a personality.
   Iambic: LCtrl/RCtrl, Z/X, Left/Right.
-  Developed by Merkoba in 2026.
-  ${App.repo}`
+  Developed by Merkoba in 2026.`
 }
 
 App.load_fonts = () => {
