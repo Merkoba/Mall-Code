@@ -105,10 +105,8 @@ module.exports = (App) => {
 
       let msg_letter = JSON.stringify({type: `LETTER`, username: ws.username, letter})
 
-      App.wss.clients.forEach((c) => {
-        if ((c.readyState === WebSocket.OPEN) && (c.zone === ws.zone)) {
-          c.send(msg_letter)
-        }
+      App.get_zone_sockets(ws.zone).forEach((c) => {
+        c.send(msg_letter)
       })
 
       z_state.current_sequence = ``
@@ -134,10 +132,8 @@ module.exports = (App) => {
       let msg = JSON.stringify({type: `WORD`, username: ws.username, word})
       z_state.letters = []
 
-      App.wss.clients.forEach((c) => {
-        if ((c.readyState === WebSocket.OPEN) && (c.zone === ws.zone)) {
-          c.send(msg)
-        }
+      App.get_zone_sockets(ws.zone).forEach((c) => {
+        c.send(msg)
       })
 
       App.process_word(ws.zone, word, ws)
@@ -217,10 +213,8 @@ module.exports = (App) => {
     let username = z_state.last_active_ws ? z_state.last_active_ws.username : ``
     let msg_letter = JSON.stringify({type: `LETTER`, username, letter})
 
-    App.wss.clients.forEach((c) => {
-      if ((c.readyState === WebSocket.OPEN) && (c.zone === zone)) {
-        c.send(msg_letter)
-      }
+    App.get_zone_sockets(zone).forEach((c) => {
+      c.send(msg_letter)
     })
 
     z_state.current_sequence = ``
@@ -242,10 +236,8 @@ module.exports = (App) => {
     let msg = JSON.stringify({type: `WORD`, username: z_state.last_active_ws ? z_state.last_active_ws.username : ``, word})
     z_state.letters = []
 
-    App.wss.clients.forEach((c) => {
-      if ((c.readyState === WebSocket.OPEN) && (c.zone === zone)) {
-        c.send(msg)
-      }
+    App.get_zone_sockets(zone).forEach((c) => {
+      c.send(msg)
     })
 
     App.process_word(zone, word, z_state.last_active_ws)

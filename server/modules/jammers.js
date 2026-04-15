@@ -28,10 +28,8 @@ module.exports = (App) => {
 
       let msg = JSON.stringify({type: `JAMMER`, jammer: App.zone_data[zone].jammer})
 
-      App.wss.clients.forEach((c) => {
-        if ((c.readyState === WebSocket.OPEN) && (c.zone === zone)) {
-          c.send(msg)
-        }
+      App.get_zone_sockets(zone).forEach((c) => {
+        c.send(msg)
       })
     }
   }
@@ -73,10 +71,8 @@ module.exports = (App) => {
 
         let msg = JSON.stringify({type: `JAMMER`, jammer, event: `defeated`, name, username, damage})
 
-        App.wss.clients.forEach((c) => {
-          if ((c.readyState === WebSocket.OPEN) && (c.zone === zone)) {
-            c.send(msg)
-          }
+        App.get_zone_sockets(zone).forEach((c) => {
+          c.send(msg)
         })
 
         App.zone_data[zone].jammer = null
@@ -84,10 +80,8 @@ module.exports = (App) => {
       else {
         let msg = JSON.stringify({type: `JAMMER`, jammer, event: `attacked`, username, damage})
 
-        App.wss.clients.forEach((c) => {
-          if ((c.readyState === WebSocket.OPEN) && (c.zone === zone)) {
-            c.send(msg)
-          }
+        App.get_zone_sockets(zone).forEach((c) => {
+          c.send(msg)
         })
       }
     }

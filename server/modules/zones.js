@@ -142,10 +142,8 @@ module.exports = (App) => {
           delete App.zone_states[zone]
         }
 
-        App.wss.clients.forEach(c => {
-          if ((c.readyState === WebSocket.OPEN) && (c.zone === zone)) {
-            App.go_to_zone(c, App.random_zone())
-          }
+        App.get_zone_sockets(zone).forEach(c => {
+          App.go_to_zone(c, App.random_zone())
         })
       }
     }

@@ -282,10 +282,8 @@ module.exports = (App) => {
       client.send(msg)
     }
     else {
-      App.wss.clients.forEach((c) => {
-        if ((c.readyState === WebSocket.OPEN) && (c.zone === zone)) {
-          c.send(msg)
-        }
+      App.get_zone_sockets(zone).forEach((c) => {
+        c.send(msg)
       })
     }
   }
