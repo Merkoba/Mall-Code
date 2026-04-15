@@ -116,7 +116,10 @@ App.create_text_texture = (text, is_word = false, is_sequence = false, force_wor
 }
 
 App.spawn_sprite = (text, type) => {
-  let cache_key = `${text}_${type}`
+  let cache_key = type === `sequence`
+    ? `${text}_${type}_${App.current_user}_${App.sequence}`
+    : `${text}_${type}_${App.zone}`
+
   let base_material
 
   if (App.material_cache[cache_key]) {
