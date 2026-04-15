@@ -50,11 +50,12 @@ module.exports = (App) => {
             return
           }
 
-          App.wss.clients.forEach((c) => {
+          App.sockets().forEach((c) => {
             if (c.username === data.username) {
               App.anti_spam_ban(c, typeof data.minutes === `number` ? data.minutes : 60)
             }
           })
+
           return
         }
 
@@ -198,10 +199,8 @@ module.exports = (App) => {
         z_state.is_pressed = false
         let msg_up = JSON.stringify({type: `UP`, username: ws.username, sequence: z_state.current_sequence, script: z_state.current_script || App.shared.default_script})
 
-        App.wss.clients.forEach((client) => {
-          if ((client.readyState === WebSocket.OPEN) && (client.zone === zone)) {
-            client.send(msg_up)
-          }
+        App.zone_sockets(zone).forEach((client) => {
+          client.send(msg_up)
         })
       }
 
@@ -232,15 +231,13 @@ module.exports = (App) => {
     let count_global = 0
     let usernames = []
 
-    App.wss.clients.forEach((client) => {
-      if (client.readyState === WebSocket.OPEN) {
-        if (client.zone === zone) {
-          count_zone += 1
-          usernames.push(client.username)
-        }
-
-        count_global += 1
+    App.open_sockets().forEach((client) => {
+      if (client.zone === zone) {
+        count_zone += 1
+        usernames.push(client.username)
       }
+
+      count_global += 1
     })
 
     let zone_msg = JSON.stringify({
@@ -257,7 +254,7 @@ module.exports = (App) => {
       count_global,
     })
 
-    App.wss.clients.forEach((client) => {
+    App.sockets().forEach((client) => {
       if (client.readyState === WebSocket.OPEN) {
         if (client.zone === zone) {
           client.send(zone_msg)
@@ -282,7 +279,7 @@ module.exports = (App) => {
       client.send(msg)
     }
     else {
-      App.get_zone_sockets(zone).forEach((c) => {
+      App.zone_sockets(zone).forEach((c) => {
         c.send(msg)
       })
     }
@@ -371,8 +368,8 @@ module.exports = (App) => {
       }
     }
 
-    App.wss.clients.forEach((client) => {
-      if ((client.readyState === WebSocket.OPEN) && client.zone) {
+    App.open_sockets().forEach((client) => {
+      if (client.zone) {
         let is_anomaly = App.sekrits[client.zone] && App.sekrits[client.zone].expires
 
         if (App.is_public_zone(client.zone) || user_sekrits.includes(client.zone) || is_anomaly) {
@@ -393,5 +390,33 @@ module.exports = (App) => {
     })
 
     ws.send(JSON.stringify({type: `ZONES_INFO`, zones: zones_info, sekrits: sekrits_to_send}))
+  }
+
+  App.sockets = () => {
+    return App.wss.clients
+  }
+
+  App.open_sockets = () => {
+    let sockets = []
+
+    App.sockets().forEach((c) => {
+      if (c.readyState === WebSocket.OPEN) {
+        sockets.push(sockets)
+      }
+    })
+
+    return sockets
+  }
+
+  App.zone_sockets = (zone) => {
+    let sockets = []
+
+    App.open_sockets().forEach((c) => {
+      if (c.zone === zone) {
+        sockets.push(c)
+      }
+    })
+
+    return sockets
   }
 }

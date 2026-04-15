@@ -98,7 +98,7 @@ App.start_server = () => {
 
     App.check_expired_sekrits()
 
-    App.wss.clients.forEach((ws) => {
+    App.sockets().forEach((ws) => {
       if (!ws.is_alive) {
         return ws.terminate()
       }

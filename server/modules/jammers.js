@@ -28,7 +28,7 @@ module.exports = (App) => {
 
       let msg = JSON.stringify({type: `JAMMER`, jammer: App.zone_data[zone].jammer})
 
-      App.get_zone_sockets(zone).forEach((c) => {
+      App.zone_sockets(zone).forEach((c) => {
         c.send(msg)
       })
     }
@@ -71,7 +71,7 @@ module.exports = (App) => {
 
         let msg = JSON.stringify({type: `JAMMER`, jammer, event: `defeated`, name, username, damage})
 
-        App.get_zone_sockets(zone).forEach((c) => {
+        App.zone_sockets(zone).forEach((c) => {
           c.send(msg)
         })
 
@@ -80,7 +80,7 @@ module.exports = (App) => {
       else {
         let msg = JSON.stringify({type: `JAMMER`, jammer, event: `attacked`, username, damage})
 
-        App.get_zone_sockets(zone).forEach((c) => {
+        App.zone_sockets(zone).forEach((c) => {
           c.send(msg)
         })
       }

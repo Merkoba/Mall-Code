@@ -86,8 +86,8 @@ module.exports = (App) => {
         }
       }
 
-      App.wss.clients.forEach(c => {
-        if ((c.readyState === WebSocket.OPEN) && !App.is_public_zone(c.zone) && !App.sekrits[c.zone]) {
+      App.open_sockets().forEach(c => {
+        if (!App.is_public_zone(c.zone) && !App.sekrits[c.zone]) {
           App.go_to_zone(c, App.default_zone())
         }
       })

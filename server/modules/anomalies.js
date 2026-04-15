@@ -12,7 +12,7 @@ module.exports = (App) => {
       return 0
     }
 
-    let active_users = App.wss.clients.size
+    let active_users = App.sockets().size
     let user_multiplier = active_users / 3
 
     if (user_multiplier > 1) {
@@ -45,10 +45,8 @@ module.exports = (App) => {
   App.announce_anomaly = (zone) => {
     let msg = JSON.stringify({type: `ANOMALY`, zone})
 
-    App.wss.clients.forEach((c) => {
-      if (c.readyState === WebSocket.OPEN) {
-        c.send(msg)
-      }
+    App.open_sockets().forEach((c) => {
+      c.send(msg)
     })
   }
 }

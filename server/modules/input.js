@@ -17,10 +17,8 @@ module.exports = (App) => {
     ws.unit_duration = App.shared.process_gap(gap, ws.unit_duration, z_state.current_sequence.length, z_state.settings)
     let msg_down = JSON.stringify({type: `DOWN`, username: ws.username})
 
-    App.wss.clients.forEach((client) => {
-      if ((client !== ws) && (client.readyState === WebSocket.OPEN) && (client.zone === ws.zone)) {
-        client.send(msg_down)
-      }
+    App.zone_sockets(ws.zone).forEach((client) => {
+      client.send(msg_down)
     })
   }
 
@@ -56,10 +54,8 @@ module.exports = (App) => {
 
       let msg_up = JSON.stringify({type: `UP`, username: ws.username, sequence: z_state.current_sequence, script: z_state.current_script || Shared.default_script})
 
-      App.wss.clients.forEach((client) => {
-        if ((client !== ws) && (client.readyState === WebSocket.OPEN) && (client.zone === ws.zone)) {
-          client.send(msg_up)
-        }
+      App.zone_sockets(ws.zone).forEach((client) => {
+        client.send(msg_up)
       })
 
       let min_u = z_state.settings.unit_duration * 0.8
@@ -105,7 +101,7 @@ module.exports = (App) => {
 
       let msg_letter = JSON.stringify({type: `LETTER`, username: ws.username, letter})
 
-      App.get_zone_sockets(ws.zone).forEach((c) => {
+      App.zone_sockets(ws.zone).forEach((c) => {
         c.send(msg_letter)
       })
 
@@ -132,7 +128,7 @@ module.exports = (App) => {
       let msg = JSON.stringify({type: `WORD`, username: ws.username, word})
       z_state.letters = []
 
-      App.get_zone_sockets(ws.zone).forEach((c) => {
+      App.zone_sockets(ws.zone).forEach((c) => {
         c.send(msg)
       })
 
@@ -174,7 +170,7 @@ module.exports = (App) => {
       z_state.control_start_time = now
     }
 
-    let user_count = App.get_zone_sockets(ws.zone).length
+    let user_count = App.zone_sockets(ws.zone).length
     let spam_limit = user_count <= 1 ? App.spam_limit * 3 : App.spam_limit
 
     if ((now - z_state.control_start_time) > (spam_limit * 1000)) {
@@ -213,7 +209,7 @@ module.exports = (App) => {
     let username = z_state.last_active_ws ? z_state.last_active_ws.username : ``
     let msg_letter = JSON.stringify({type: `LETTER`, username, letter})
 
-    App.get_zone_sockets(zone).forEach((c) => {
+    App.zone_sockets(zone).forEach((c) => {
       c.send(msg_letter)
     })
 
@@ -236,7 +232,7 @@ module.exports = (App) => {
     let msg = JSON.stringify({type: `WORD`, username: z_state.last_active_ws ? z_state.last_active_ws.username : ``, word})
     z_state.letters = []
 
-    App.get_zone_sockets(zone).forEach((c) => {
+    App.zone_sockets(zone).forEach((c) => {
       c.send(msg)
     })
 
