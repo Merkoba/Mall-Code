@@ -401,7 +401,7 @@ module.exports = (App) => {
 
     App.sockets().forEach((c) => {
       if (c.readyState === WebSocket.OPEN) {
-        sockets.push(sockets)
+        sockets.push(c)
       }
     })
 
