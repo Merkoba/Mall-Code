@@ -131,6 +131,26 @@ App.spawn_sprite = (text, type) => {
     let blend_mode = theme.is_dark ? THREE.AdditiveBlending : THREE.NormalBlending
     base_material = new THREE.SpriteMaterial({map: texture, transparent: true, blending: blend_mode})
     App.material_cache[cache_key] = base_material
+
+    if (!App.cache_keys) {
+      App.cache_keys = []
+    }
+
+    App.cache_keys.push(cache_key)
+
+    if (App.cache_keys.length > 100) {
+      let oldest_key = App.cache_keys.shift()
+      let old_material = App.material_cache[oldest_key]
+
+      if (old_material) {
+        if (old_material.map) {
+          old_material.map.dispose()
+        }
+
+        old_material.dispose()
+        delete App.material_cache[oldest_key]
+      }
+    }
   }
 
   let material = base_material.clone()
