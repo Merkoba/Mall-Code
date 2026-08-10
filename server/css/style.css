@@ -33,6 +33,11 @@
   src: url("../fonts/NotoSansThai-Regular.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "piss_font";
+  src: url("../fonts/piss.ttf") format("truetype");
+}
+
 :root {
   --hud_top: 12px;
   --hud_side: 12px;
