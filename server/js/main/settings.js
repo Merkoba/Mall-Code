@@ -275,7 +275,7 @@ App.show_settings = () => {
 
 App.check_save_settings = (args = {}) => {
   let content = App.settings_editor.toString()
-  let parsed_toml = {}
+  let parsed_toml
 
   try {
     parsed_toml = toml.parse(content)

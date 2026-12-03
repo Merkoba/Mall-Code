@@ -111,6 +111,10 @@ module.exports = (App) => {
           for (let user in parsed.sekrits) {
             App.user_sekrits[user] = new Set(parsed.sekrits[user])
           }
+
+          if (typeof parsed.cookie_secret === `string`) {
+            App.cookie_secret = parsed.cookie_secret
+          }
         }
         else {
           App.zone_data = parsed
@@ -132,6 +136,7 @@ module.exports = (App) => {
     let data_to_save = {
       zones: App.zone_data,
       sekrits: sekrits_to_save,
+      cookie_secret: App.get_cookie_secret(),
     }
 
     App.i.fs.writeFileSync(App.data_file, JSON.stringify(data_to_save, null, 2), `utf8`)

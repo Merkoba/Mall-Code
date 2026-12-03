@@ -58,15 +58,27 @@ Actions.run = (obj, ws, zone, value) => {
   let now = Date.now()
 
   if (Actions.locks.has(lock_key)) {
-    let last_time = Actions.locks.get(lock_key)
+    let expires = Actions.locks.get(lock_key)
 
-    if ((now - last_time) < (obj.lock * 1000)) {
+    if (now < expires) {
       return
     }
+
+    Actions.locks.delete(lock_key)
   }
 
-  Actions.locks.set(lock_key, now)
+  Actions.locks.set(lock_key, now + (obj.lock * 1000))
   obj.action(ws, zone, value)
+}
+
+Actions.prune_locks = () => {
+  let now = Date.now()
+
+  for (let [key, expires] of Actions.locks.entries()) {
+    if (now >= expires) {
+      Actions.locks.delete(key)
+    }
+  }
 }
 
 Actions.check_word = (ws, zone, word) => {
@@ -261,7 +273,11 @@ Actions.load_post_words = () => {
 
 Actions.setup_post = () => {
   Actions.load_post_words()
-  setInterval(Actions.load_post_words, Actions.post_check_delay * 1000)
+
+  setInterval(() => {
+    Actions.load_post_words()
+    Actions.prune_locks()
+  }, Actions.post_check_delay * 1000)
 }
 
 Actions.setup_post()

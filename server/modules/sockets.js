@@ -1,6 +1,8 @@
 module.exports = (App) => {
   App.setup_sockets = () => {
     App.wss.on(`connection`, (ws, req) => {
+      ws.on(`error`, () => {})
+
       let is_allowed = App.prepare_ws(ws, req)
 
       if (is_allowed === `banned`) {
@@ -149,8 +151,30 @@ module.exports = (App) => {
     })
   }
 
+  App.get_client_ip = (req) => {
+    if (App.trust_proxy) {
+      let x_real_ip = req.headers[`x-real-ip`]
+
+      if ((typeof x_real_ip === `string`) && x_real_ip.trim()) {
+        return x_real_ip.trim()
+      }
+
+      let xff = req.headers[`x-forwarded-for`]
+
+      if ((typeof xff === `string`) && xff.trim()) {
+        let parts = xff.split(`,`).map(s => s.trim()).filter(Boolean)
+
+        if (parts.length) {
+          return parts[parts.length - 1]
+        }
+      }
+    }
+
+    return req.socket.remoteAddress || `unknown`
+  }
+
   App.prepare_ws = (ws, req) => {
-    ws.ip = req.headers[`x-forwarded-for`] || req.socket.remoteAddress
+    ws.ip = App.get_client_ip(req)
 
     if (App.blocked_ips[ws.ip] && (Date.now() < App.blocked_ips[ws.ip])) {
       return `banned`
@@ -170,12 +194,21 @@ module.exports = (App) => {
 
     App.active_ips[ws.ip] += 1
 
-    let cookies = req.headers.cookie || ``
-    let date_join_match = cookies.match(/(?:^|;\s*)date_join=([^;]+)/)
-    ws.date_join = date_join_match ? parseInt(date_join_match[1], 10) : Date.now()
+    let raw_cookie = App.extract_cookie(req.headers.cookie, `date_join`)
+    let verified_join = App.verify_cookie_value(raw_cookie)
+    let parsed_join = verified_join ? parseInt(verified_join, 10) : NaN
     ws.is_alive = true
     ws.id = App.next_client_id++
-    ws.username = App.shared.random_word(3, ws.date_join || ws.ip, true)
+
+    if (!isNaN(parsed_join) && (parsed_join > 0)) {
+      ws.date_join = parsed_join
+      ws.username = App.shared.random_word(3, ws.date_join, true)
+    }
+    else {
+      ws.date_join = Date.now()
+      let ephemeral_seed = App.i.crypto.randomBytes(16).toString(`hex`)
+      ws.username = App.shared.random_word(3, ephemeral_seed, true)
+    }
 
     let req_url = new URL(req.url, `http://localhost`)
     let req_zone = req_url.searchParams.get(`zone`)
@@ -410,7 +443,7 @@ module.exports = (App) => {
     let sockets = []
 
     App.sockets().forEach((c) => {
-      if (c.readyState === WebSocket.OPEN) {
+      if (c.readyState === App.WebSocket.OPEN) {
         sockets.push(c)
       }
     })

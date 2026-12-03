@@ -22,22 +22,25 @@ module.exports = (App) => {
 
   // What to do on each anti spam iteration
   App.anti_spam_timeout_action = () => {
+    let now = Date.now()
+
     for (let key in App.anti_spam_users) {
       let user = App.anti_spam_users[key]
 
       if (user.banned) {
-        if (Date.now() > user.banned_until) {
-          user.banned = false
-          user.banned_until = 0
-          user.level = 0
+        if (now > user.banned_until) {
+          delete App.anti_spam_users[key]
         }
       }
       else if (user.level > 0) {
         user.level -= 70
 
-        if (user.level < 0) {
-          user.level = 0
+        if (user.level <= 0) {
+          delete App.anti_spam_users[key]
         }
+      }
+      else {
+        delete App.anti_spam_users[key]
       }
     }
 

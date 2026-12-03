@@ -3,14 +3,16 @@ App.i = {}
 
 App.i.path = require(`path`)
 App.i.fs = require(`fs`)
+App.i.crypto = require(`crypto`)
 App.i.markov = require(`markov-strings`).default
 App.dirname = __dirname
 App.express = require(`express`)
 App.app = App.express()
 const http = require(`http`)
 const WebSocket = require(`ws`)
+App.WebSocket = WebSocket
 App.server = http.createServer(App.app)
-App.wss = new WebSocket.Server({server: App.server})
+App.wss = new WebSocket.Server({server: App.server, maxPayload: 4096})
 App.shared = require(`./js/main/shared.js`)
 App.actions = require(`./actions.js`)
 
@@ -39,6 +41,8 @@ App.max_info_per_minute = 20
 App.max_echo_length = 1024
 App.echo_chance = 20
 App.admin_pass = process.env.ADMIN_PASS || null
+App.trust_proxy = (process.env.TRUST_PROXY === `1`) || (process.env.TRUST_PROXY === `true`)
+App.cookie_secret = null
 
 App.messages = [
   {
@@ -62,12 +66,84 @@ App.get_last_username = (zone) => {
   return z_state.last_active_ws ? z_state.last_active_ws.username : ``
 }
 
+App.get_cookie_secret = () => {
+  if (process.env.COOKIE_SECRET) {
+    return process.env.COOKIE_SECRET
+  }
+
+  if (!App.cookie_secret) {
+    App.cookie_secret = App.i.crypto.randomBytes(32).toString(`hex`)
+    App.zone_data_changed = true
+  }
+
+  return App.cookie_secret
+}
+
+App.sign_cookie_value = (value) => {
+  let str = String(value)
+  let sig = App.i.crypto.createHmac(`sha256`, App.get_cookie_secret()).update(str).digest(`hex`).slice(0, 32)
+  return `${str}.${sig}`
+}
+
+App.verify_cookie_value = (raw) => {
+  if (typeof raw !== `string`) {
+    return null
+  }
+
+  let dot = raw.lastIndexOf(`.`)
+
+  if (dot <= 0) {
+    return null
+  }
+
+  let value = raw.slice(0, dot)
+  let sig = raw.slice(dot + 1)
+  let expected = App.i.crypto.createHmac(`sha256`, App.get_cookie_secret()).update(value).digest(`hex`).slice(0, 32)
+
+  if (sig.length !== expected.length) {
+    return null
+  }
+
+  let sig_buf = Buffer.from(sig, `utf8`)
+  let exp_buf = Buffer.from(expected, `utf8`)
+
+  if (!App.i.crypto.timingSafeEqual(sig_buf, exp_buf)) {
+    return null
+  }
+
+  return value
+}
+
+App.extract_cookie = (cookie_header, name) => {
+  if (!cookie_header || (typeof cookie_header !== `string`)) {
+    return null
+  }
+
+  let parts = cookie_header.split(`;`)
+
+  for (let part of parts) {
+    let idx = part.indexOf(`=`)
+
+    if (idx === -1) {
+      continue
+    }
+
+    if (part.slice(0, idx).trim() === name) {
+      return part.slice(idx + 1).trim()
+    }
+  }
+
+  return null
+}
+
 App.setup_server = () => {
   App.app.use((req, res, next) => {
-    let cookies = req.headers.cookie || ``
+    let raw_cookie = App.extract_cookie(req.headers.cookie, `date_join`)
+    let verified = App.verify_cookie_value(raw_cookie)
 
-    if (!cookies.includes(`date_join=`)) {
-      res.cookie(`date_join`, Date.now().toString(), {maxAge: 10 * 365 * 24 * 60 * 60 * 1000})
+    if (!verified) {
+      let signed = App.sign_cookie_value(Date.now().toString())
+      res.cookie(`date_join`, signed, {maxAge: 10 * 365 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: `lax`})
     }
 
     next()

@@ -282,7 +282,7 @@ module.exports = (App) => {
     let sekrit = Object.values(App.sekrits).find(s => s.word === word)
 
     if (sekrit) {
-      if (ws && (ws.readyState === WebSocket.OPEN) && (ws.zone !== sekrit.zone)) {
+      if (ws && (ws.readyState === App.WebSocket.OPEN) && (ws.zone !== sekrit.zone)) {
         if (!sekrit.expires) {
           if (!App.user_sekrits[ws.username]) {
             App.user_sekrits[ws.username] = new Set()

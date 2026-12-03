@@ -101,6 +101,7 @@ export default [
         THREE: "readonly",
         module: "readonly",
         process: "readonly",
+        Buffer: "readonly",
         Msg: "readonly",
         toml: "readonly",
         Prism: "readonly",

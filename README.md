@@ -123,7 +123,9 @@ All runtime configs live in `server/` and are ignored by Git so your deployment'
 | File / Env Var | Purpose |
 | :--- | :--- |
 | `PORT` | HTTP/WebSocket port (default: `3773`) |
-| `ADMIN_PASS` or `server/admin.json` | Admin password (`{"admin_password": "..."}`) for moderation commands |
+| `TRUST_PROXY` | Set to `1` or `true` when behind a reverse proxy so `X-Real-IP` / `X-Forwarded-For` are used for client IPs |
+| `COOKIE_SECRET` | Optional secret for signing session cookies (auto-generated and saved in `server/data.json` if unset) |
+| `ADMIN_PASS` or `server/admin.json` | Admin password (`{"admin_password": "..."}`) for moderation commands (disabled if unset) |
 | `server/sekrits.json` | Secret zone definitions (`[{"word": "...", "zone": "...", "speed": 6}]`), hot-reloaded on save |
 | `server/action_funcs.js` | Custom word/code trigger hooks |
 | `server/post_words.txt` & `server/creds.json` | Bluesky broadcast whitelist and credentials |
