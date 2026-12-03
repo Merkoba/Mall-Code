@@ -38,7 +38,7 @@ App.max_connections_per_ip = 3
 App.max_info_per_minute = 20
 App.max_echo_length = 1024
 App.echo_chance = 20
-App.admin_pass = process.env.ADMIN_PASS || `admin`
+App.admin_pass = process.env.ADMIN_PASS || null
 
 App.messages = [
   {
@@ -73,7 +73,9 @@ App.setup_server = () => {
     next()
   })
 
-  App.app.use(App.express.static(__dirname))
+  for (let dir of [`css`, `js`, `img`, `fonts`]) {
+    App.app.use(`/${dir}`, App.express.static(App.i.path.join(__dirname, dir)))
+  }
 
   App.app.get(`/`, (req, res) => {
     res.sendFile(App.i.path.join(__dirname, `./index.html`))

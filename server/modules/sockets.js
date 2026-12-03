@@ -33,6 +33,10 @@ module.exports = (App) => {
           return
         }
 
+        if (!data || (typeof data !== `object`) || Array.isArray(data)) {
+          return
+        }
+
         let signal = data.type
 
         if (signal === `RESTORE_ZONE`) {
@@ -46,13 +50,19 @@ module.exports = (App) => {
         }
 
         if (signal === `BAN`) {
-          if (data.pass !== App.admin_pass) {
+          if (!App.admin_pass || (typeof data.pass !== `string`) || (data.pass !== App.admin_pass)) {
             return
           }
 
+          if (typeof data.username !== `string`) {
+            return
+          }
+
+          let minutes = (typeof data.minutes === `number`) && (data.minutes > 0) ? data.minutes : 60
+
           App.sockets().forEach((c) => {
             if (c.username === data.username) {
-              App.anti_spam_ban(c, typeof data.minutes === `number` ? data.minutes : 60)
+              App.anti_spam_ban(c, minutes)
             }
           })
 
@@ -215,6 +225,8 @@ module.exports = (App) => {
       z_state.lock_expires = 0
       z_state.control_start_time = 0
       z_state.takeover_time = 0
+      z_state.min_letter_time = 0
+      z_state.min_word_time = 0
     }
   }
 
@@ -284,7 +296,7 @@ module.exports = (App) => {
   }
 
   App.on_restore_zone = (ws, data) => {
-    if (data.zone) {
+    if ((typeof data.zone === `string`) && data.zone) {
       let upper_zone = data.zone.toUpperCase()
       let is_authorized = App.user_sekrits[ws.username] && App.user_sekrits[ws.username].has(upper_zone)
       let is_anomaly = App.sekrits[upper_zone] && App.sekrits[upper_zone].expires

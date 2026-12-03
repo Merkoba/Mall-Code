@@ -474,8 +474,27 @@ Shared.dictionaries = {
 Shared.def_script = Shared.dictionaries[Shared.default_script]
 
 Shared.get_letter = (script, sequence) => {
-  let dictionary = Shared.dictionaries[script || Shared.default_script] || Shared.def_script
-  return Shared.prosigns[sequence] || dictionary[sequence] || Shared.def_script[sequence] || ``
+  if (typeof sequence !== `string`) {
+    return ``
+  }
+
+  let dictionary = (typeof script === `string`) && Object.hasOwn(Shared.dictionaries, script)
+    ? Shared.dictionaries[script]
+    : Shared.def_script
+
+  if (Object.hasOwn(Shared.prosigns, sequence)) {
+    return Shared.prosigns[sequence]
+  }
+
+  if (Object.hasOwn(dictionary, sequence)) {
+    return dictionary[sequence]
+  }
+
+  if (Object.hasOwn(Shared.def_script, sequence)) {
+    return Shared.def_script[sequence]
+  }
+
+  return ``
 }
 
 Shared.lock_time = 3000

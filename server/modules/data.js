@@ -138,7 +138,7 @@ module.exports = (App) => {
   }
 
   App.get_admin_data = () => {
-    App.admin_pass = process.env.ADMIN_PASS || `admin`
+    App.admin_pass = process.env.ADMIN_PASS || null
 
     try {
       let file = App.i.path.join(App.dirname, `admin.json`)

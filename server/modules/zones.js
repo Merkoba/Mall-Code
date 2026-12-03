@@ -47,6 +47,8 @@ module.exports = (App) => {
         lock_expires: 0,
         control_start_time: 0,
         takeover_time: 0,
+        min_letter_time: 0,
+        min_word_time: 0,
         settings,
       }
     }

@@ -1,5 +1,6 @@
 module.exports = (App) => {
   App.min_word_length = 3
+  App.max_word_length = 64
 
   App.on_down = (ws, data, z_state) => {
     if (z_state.is_pressed) {
@@ -11,6 +12,7 @@ module.exports = (App) => {
     z_state.press_start_time = now
     clearTimeout(z_state.letter_timeout)
     clearTimeout(z_state.word_timeout)
+    z_state.min_word_time = 0
 
     let gap = typeof data.gap === `number` ? data.gap : 0
 
@@ -43,14 +45,14 @@ module.exports = (App) => {
       let res = App.shared.process_duration(duration, ws.unit_duration, z_state.current_sequence, z_state.settings)
       ws.unit_duration = res.unit_duration
 
-      if (typeof data.sequence === `string`) {
+      if ((typeof data.sequence === `string`) && /^[.-]{1,15}$/.test(data.sequence) && (data.sequence.length <= (z_state.current_sequence.length + 1))) {
         z_state.current_sequence = data.sequence
       }
       else {
         z_state.current_sequence = res.sequence
       }
 
-      if (typeof data.script === `string`) {
+      if ((typeof data.script === `string`) && Object.hasOwn(App.shared.dictionaries, data.script)) {
         z_state.current_script = data.script
       }
 
@@ -82,6 +84,8 @@ module.exports = (App) => {
 
       let server_elapsed = now - (z_state.control_start_time || now)
       let deficit = Math.max(0, required_time - server_elapsed)
+      let min_letter_gap = Math.floor(min_u * z_state.settings.letter_mult * 0.5)
+      z_state.min_letter_time = Math.max((z_state.control_start_time || now) + required_time, now + min_letter_gap)
       let letter_delay = (ws.unit_duration * z_state.settings.letter_mult) + 250 + deficit + 1500
       z_state.letter_timeout = setTimeout(() => App.resolve_letter(ws.zone), letter_delay)
     }
@@ -92,31 +96,44 @@ module.exports = (App) => {
       return
     }
 
+    if (!z_state.current_sequence) {
+      return
+    }
+
+    let now = Date.now()
+
+    if (z_state.min_letter_time && (now < z_state.min_letter_time)) {
+      clearTimeout(z_state.letter_timeout)
+      z_state.letter_timeout = setTimeout(() => App.resolve_letter(ws.zone), z_state.min_letter_time - now)
+      return
+    }
+
     clearTimeout(z_state.letter_timeout)
+    z_state.min_letter_time = 0
 
     // Verify the sequence before resolving
-    if (z_state.current_sequence) {
-      App.actions.check_code(ws, ws.zone, z_state.current_sequence)
-      let letter = App.shared.get_letter(z_state.current_script, z_state.current_sequence)
+    App.actions.check_code(ws, ws.zone, z_state.current_sequence)
+    let letter = App.shared.get_letter(z_state.current_script, z_state.current_sequence)
 
-      if (letter !== ``) {
-        z_state.letters.push(letter)
-      }
-
-      let msg_letter = JSON.stringify({type: `LETTER`, username: ws.username, letter})
-
-      App.zone_sockets(ws.zone).forEach((c) => {
-        c.send(msg_letter)
-      })
-
-      z_state.current_sequence = ``
-      z_state.control_start_time = Date.now()
-
-      let unit = ws.unit_duration || z_state.settings.unit_duration
-      let word_delay = (unit * z_state.settings.word_mult) + 250 + 1500
-      clearTimeout(z_state.word_timeout)
-      z_state.word_timeout = setTimeout(() => App.resolve_word(ws.zone), word_delay)
+    if ((letter !== ``) && (z_state.letters.length < App.max_word_length)) {
+      z_state.letters.push(letter)
     }
+
+    let msg_letter = JSON.stringify({type: `LETTER`, username: ws.username, letter})
+
+    App.zone_sockets(ws.zone).forEach((c) => {
+      c.send(msg_letter)
+    })
+
+    z_state.current_sequence = ``
+    z_state.control_start_time = now
+
+    let unit = ws.unit_duration || z_state.settings.unit_duration
+    let min_word_gap = Math.floor(z_state.settings.unit_duration * 0.8 * z_state.settings.word_mult * 0.5)
+    z_state.min_word_time = now + min_word_gap
+    let word_delay = (unit * z_state.settings.word_mult) + 250 + 1500
+    clearTimeout(z_state.word_timeout)
+    z_state.word_timeout = setTimeout(() => App.resolve_word(ws.zone), word_delay)
   }
 
   App.on_client_word = (ws, data, z_state) => {
@@ -124,20 +141,31 @@ module.exports = (App) => {
       return
     }
 
-    clearTimeout(z_state.word_timeout)
-
-    if (z_state.letters.length) {
-      let word = z_state.letters.join(``)
-      App.actions.check_word(ws, ws.zone, word)
-      let msg = JSON.stringify({type: `WORD`, username: ws.username, word})
-      z_state.letters = []
-
-      App.zone_sockets(ws.zone).forEach((c) => {
-        c.send(msg)
-      })
-
-      App.process_word(ws.zone, word, ws)
+    if (z_state.current_sequence || !z_state.letters.length) {
+      return
     }
+
+    let now = Date.now()
+
+    if (z_state.min_word_time && (now < z_state.min_word_time)) {
+      clearTimeout(z_state.word_timeout)
+      z_state.word_timeout = setTimeout(() => App.resolve_word(ws.zone), z_state.min_word_time - now)
+      return
+    }
+
+    clearTimeout(z_state.word_timeout)
+    z_state.min_word_time = 0
+
+    let word = z_state.letters.join(``)
+    App.actions.check_word(ws, ws.zone, word)
+    let msg = JSON.stringify({type: `WORD`, username: ws.username, word})
+    z_state.letters = []
+
+    App.zone_sockets(ws.zone).forEach((c) => {
+      c.send(msg)
+    })
+
+    App.process_word(ws.zone, word, ws)
   }
 
   App.on_active_ws_different = (ws, data, z_state) => {
@@ -150,6 +178,7 @@ module.exports = (App) => {
     z_state.is_pressed = false
     clearTimeout(z_state.letter_timeout)
     clearTimeout(z_state.word_timeout)
+    z_state.min_word_time = 0
 
     if (z_state.current_sequence) {
       App.resolve_letter(ws.zone)
@@ -203,10 +232,11 @@ module.exports = (App) => {
       return
     }
 
+    z_state.min_letter_time = 0
     App.actions.check_code(z_state.last_active_ws, zone, z_state.current_sequence)
     let letter = App.shared.get_letter(z_state.current_script, z_state.current_sequence)
 
-    if (letter !== ``) {
+    if ((letter !== ``) && (z_state.letters.length < App.max_word_length)) {
       z_state.letters.push(letter)
     }
 
@@ -217,9 +247,12 @@ module.exports = (App) => {
       c.send(msg_letter)
     })
 
+    let now = Date.now()
     z_state.current_sequence = ``
-    z_state.control_start_time = Date.now()
+    z_state.control_start_time = now
     let unit = z_state.last_active_ws ? z_state.last_active_ws.unit_duration || z_state.settings.unit_duration : z_state.settings.unit_duration
+    let min_word_gap = Math.floor(z_state.settings.unit_duration * 0.8 * z_state.settings.word_mult * 0.5)
+    z_state.min_word_time = now + min_word_gap
     let word_delay = (unit * z_state.settings.word_mult) + 250 + 1500
     z_state.word_timeout = setTimeout(() => App.resolve_word(zone), word_delay)
   }
@@ -230,6 +263,8 @@ module.exports = (App) => {
     if (!z_state || !z_state.letters.length) {
       return
     }
+
+    z_state.min_word_time = 0
 
     let word = z_state.letters.join(``)
     App.actions.check_word(z_state.last_active_ws, zone, word)

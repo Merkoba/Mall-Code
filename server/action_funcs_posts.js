@@ -1,5 +1,5 @@
 function do_post(ws, zone, value) {
-  Actions.execute_command(`./post.js "${ws.username}" "${zone}" "${value}"`)
+  Actions.do_post(ws, zone, value)
 }
 
 let post_args = {

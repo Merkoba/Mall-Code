@@ -1,4 +1,4 @@
-const {exec} = require(`child_process`)
+const {exec, execFile} = require(`child_process`)
 const fs = require(`fs`)
 const path = require(`path`)
 const Shared = require(`./js/main/shared.js`)
@@ -36,8 +36,25 @@ Actions.execute_command = (command) => {
   })
 }
 
+Actions.execute_file = (file, args = [], options = {}) => {
+  execFile(file, args, options, (error, stdout, stderr) => {
+    if (error) {
+      console.error(`Error executing '${file}':`, error.message)
+      return
+    }
+
+    if (stderr) {
+      console.error(`Command '${file}' stderr:`, stderr)
+      return
+    }
+
+    console.log(`Command '${file}' executed successfully. Output:\n${stdout}`)
+  })
+}
+
 Actions.run = (obj, ws, zone, value) => {
-  let lock_key = `${ws.username}_${zone}_${value}`
+  let username = ws ? ws.username : `unknown`
+  let lock_key = `${username}_${zone}_${value}`
   let now = Date.now()
 
   if (Actions.locks.has(lock_key)) {
@@ -201,11 +218,12 @@ Actions.register_all = () => {
 }
 
 Actions.do_post = (ws, zone, value) => {
-  if (ws.sekrit) {
+  if (!ws || ws.sekrit) {
     return
   }
 
-  Actions.execute_command(`./post.js "${ws.username}" "${zone}" "${value}"`)
+  let post_script = path.join(__dirname, `post.js`)
+  Actions.execute_file(process.execPath, [post_script, ws.username, zone, value], {cwd: __dirname})
 }
 
 Actions.load_post_words = () => {
