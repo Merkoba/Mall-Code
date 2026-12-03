@@ -63,7 +63,7 @@ App.update_echo_display = (echo = ``) => {
 
 App.update_words_display = (words, echo = ``) => {
   App.words = words
-  App.words_container_el.innerHTML = words.map(w => `<div>${w}</div>`).join(``)
+  App.words_container_el.innerHTML = words.map(w => `<div>${App.clean_html(w)}</div>`).join(``)
   App.update_echo_display(echo)
 }
 
@@ -123,8 +123,12 @@ App.setup_msg_message = () => {
 }
 
 App.clean_html = (text) => {
-  text = text.replace(/</g, `&lt;`)
-  return text.replace(/>/g, `&gt;`)
+  return String(text)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`)
+    .replace(/'/g, `&#39;`)
 }
 
 App.urlize = (text, clean = false) => {

@@ -57,14 +57,14 @@ App.setup_dials = () => {
 
   DOM.ev(App.speed_dial_el, `wheel`, (e) => {
     let direction = e.deltaY > 0 ? 1 : -1
-    let val = App.speed_dial_el.value
+    let val = parseInt(App.speed_dial_el.value, 10)
     let new_val
 
     if (direction > 0) {
-      new_val = parseInt(val) + 1
+      new_val = val + 1
     }
     else {
-      new_val = parseInt(val) - 1
+      new_val = val - 1
     }
 
     if (new_val < 1) {

@@ -38,7 +38,8 @@ App.setup_zone_map = () => {
 
   App.msg_zone_map = Msg.factory({
     after_show: () => {
-      let active_btn = DOM.el(`[data-zone="${App.zone}"]`, c)
+      let safe_zone = window.CSS && window.CSS.escape ? window.CSS.escape(App.zone) : App.zone
+      let active_btn = DOM.el(`[data-zone="${safe_zone}"]`, c)
 
       if (active_btn) {
         active_btn.scrollIntoView({behavior: `instant`, block: `center`, inline: `center`})
@@ -145,8 +146,9 @@ App.get_zone_styling = (zone, current_time) => {
 
 App.get_zone_btn_html = (zone, current_time) => {
   let style = App.get_zone_styling(zone, current_time)
-  let title_attr = style.tooltip ? ` data-tooltip="${style.tooltip}"` : ``
-  return `<div class="${style.cls}" data-zone="${zone}" style="color: ${style.color}; background-color: ${style.bg};"${title_attr}>${zone}</div>`
+  let safe_zone = App.clean_html(zone)
+  let title_attr = style.tooltip ? ` data-tooltip="${App.clean_html(style.tooltip)}"` : ``
+  return `<div class="${style.cls}" data-zone="${safe_zone}" style="color: ${style.color}; background-color: ${style.bg};"${title_attr}>${safe_zone}</div>`
 }
 
 App.build_zone_selector = (zones_info) => {

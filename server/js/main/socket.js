@@ -146,12 +146,7 @@ App.on_word = (data) => {
       let s = App.sprites[i]
 
       if ((s.userData.type === `letter`) && (s.userData.text === word)) {
-        s.userData.type = `word`
-        s.userData.decay_rate = 0.25
-        s.userData.growth = 2
-        let old_map = s.material.map
-        s.material.map = App.create_text_texture(word, false, false, true)
-        old_map.dispose()
+        App.upgrade_letter_sprite(s, word)
         found = true
         break
       }

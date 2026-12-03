@@ -115,43 +115,63 @@ App.create_text_texture = (text, is_word = false, is_sequence = false, force_wor
   return new THREE.CanvasTexture(text_canvas)
 }
 
+App.get_cached_material = (cache_key, create_texture) => {
+  if (App.material_cache[cache_key]) {
+    return App.material_cache[cache_key]
+  }
+
+  let texture = create_texture()
+  let theme = App.get_theme(App.zone)
+  let blend_mode = theme.is_dark ? THREE.AdditiveBlending : THREE.NormalBlending
+  let base_material = new THREE.SpriteMaterial({map: texture, transparent: true, blending: blend_mode})
+  App.material_cache[cache_key] = base_material
+
+  if (!App.cache_keys) {
+    App.cache_keys = []
+  }
+
+  App.cache_keys.push(cache_key)
+
+  if (App.cache_keys.length > 100) {
+    let oldest_key = App.cache_keys.shift()
+    let old_material = App.material_cache[oldest_key]
+
+    if (old_material) {
+      if (old_material.map) {
+        old_material.map.dispose()
+      }
+
+      old_material.dispose()
+      delete App.material_cache[oldest_key]
+    }
+  }
+
+  return base_material
+}
+
+App.upgrade_letter_sprite = (sprite, word) => {
+  sprite.userData.type = `word`
+  sprite.userData.decay_rate = 0.25
+  sprite.userData.growth = 2
+
+  let cache_key = `${word}_letter_word_${App.zone}`
+
+  let base_material = App.get_cached_material(cache_key, () => {
+    return App.create_text_texture(word, false, false, true)
+  })
+
+  sprite.material.map = base_material.map
+  sprite.material.needsUpdate = true
+}
+
 App.spawn_sprite = (text, type) => {
   let cache_key = type === `sequence`
     ? `${text}_${type}_${App.current_user}_${App.sequence}`
     : `${text}_${type}_${App.zone}`
 
-  let base_material
-
-  if (App.material_cache[cache_key]) {
-    base_material = App.material_cache[cache_key]
-  }
-  else {
-    let texture = App.create_text_texture(text, type === `word`, type === `sequence`)
-    let theme = App.get_theme(App.zone)
-    let blend_mode = theme.is_dark ? THREE.AdditiveBlending : THREE.NormalBlending
-    base_material = new THREE.SpriteMaterial({map: texture, transparent: true, blending: blend_mode})
-    App.material_cache[cache_key] = base_material
-
-    if (!App.cache_keys) {
-      App.cache_keys = []
-    }
-
-    App.cache_keys.push(cache_key)
-
-    if (App.cache_keys.length > 100) {
-      let oldest_key = App.cache_keys.shift()
-      let old_material = App.material_cache[oldest_key]
-
-      if (old_material) {
-        if (old_material.map) {
-          old_material.map.dispose()
-        }
-
-        old_material.dispose()
-        delete App.material_cache[oldest_key]
-      }
-    }
-  }
+  let base_material = App.get_cached_material(cache_key, () => {
+    return App.create_text_texture(text, type === `word`, type === `sequence`)
+  })
 
   let material = base_material.clone()
   let sprite = new THREE.Sprite(material)

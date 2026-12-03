@@ -108,12 +108,14 @@ App.get_settings = () => {
       name: `script`,
       value: App.script,
       type: `string`,
+      options: Object.keys(App.scripts),
     },
     {
       comment: `The mode of the iambic keyer`,
       name: `iambic_mode`,
       value: App.iambic_mode,
       type: `string`,
+      options: Object.keys(App.iambic_modes),
     },
   ]
 }
@@ -367,7 +369,13 @@ App.get_picker_menu_index = () => {
 }
 
 App.picker_menu_up = () => {
-  let [els, index] = App.get_picker_menu_index()
+  let res = App.get_picker_menu_index()
+
+  if (!res) {
+    return
+  }
+
+  let [els, index] = res
 
   if (index > 0) {
     els[index].classList.remove(`selected`)
@@ -377,9 +385,15 @@ App.picker_menu_up = () => {
 }
 
 App.picker_menu_down = () => {
-  let [els, index] = App.get_picker_menu_index()
+  let res = App.get_picker_menu_index()
 
-  if (index < els.length - 1) {
+  if (!res) {
+    return
+  }
+
+  let [els, index] = res
+
+  if ((index >= 0) && (index < els.length - 1)) {
     els[index].classList.remove(`selected`)
     els[index + 1].classList.add(`selected`)
     els[index + 1].scrollIntoView({block: `center`})
@@ -387,6 +401,15 @@ App.picker_menu_down = () => {
 }
 
 App.picker_menu_select = () => {
-  let [els, index] = App.get_picker_menu_index()
-  els[index].click()
+  let res = App.get_picker_menu_index()
+
+  if (!res) {
+    return
+  }
+
+  let [els, index] = res
+
+  if ((index >= 0) && els[index]) {
+    els[index].click()
+  }
 }

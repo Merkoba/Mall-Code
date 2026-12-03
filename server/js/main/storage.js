@@ -55,8 +55,13 @@ App.load_storage = async () => {
           }
         }
 
-        App.join_sound = Boolean(App.storage.join_sound)
-        App.leave_sound = Boolean(App.storage.leave_sound)
+        if (App.storage.join_sound !== undefined) {
+          App.join_sound = Boolean(App.storage.join_sound)
+        }
+
+        if (App.storage.leave_sound !== undefined) {
+          App.leave_sound = Boolean(App.storage.leave_sound)
+        }
 
         if (App.storage.max_unfocused_beeps !== undefined) {
           App.max_unfocused_beeps = App.storage.max_unfocused_beeps
@@ -91,6 +96,8 @@ App.save_storage = () => {
   App.storage.volume = App.volume
   App.storage.animation = App.animation
   App.storage.sequence = App.sequence
+  App.storage.script = App.script
+  App.storage.iambic_mode = App.iambic_mode
   App.storage.max_unfocused_beeps = App.max_unfocused_beeps
   App.storage.join_sound = App.join_sound
   App.storage.leave_sound = App.leave_sound
