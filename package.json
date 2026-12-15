@@ -1,6 +1,6 @@
 {
   "name": "mallcode",
-  "version": "35.0.0",
+  "version": "36.0.0",
   "description": "A multi-user morse code system",
   "license": "AGPL-3.0-only",
   "main": "server.js",
