@@ -10,13 +10,13 @@ module.exports = (App) => {
   App.update_zone_activity = (zone, activity = false) => {
     if (!App.zone_data[zone]) {
       App.zone_data[zone] = {words: [], last_activity: 0}
+      App.zone_data_changed = true
     }
 
     if (activity) {
       App.zone_data[zone].last_activity = Date.now()
+      App.zone_data_changed = true
     }
-
-    App.zone_data_changed = true
   }
 
   App.get_speed = (zone) => {

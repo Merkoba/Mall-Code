@@ -335,6 +335,10 @@ module.exports = (App) => {
   }
 
   App.check_messages = (ws, word) => {
+    if (!ws || (ws.readyState !== App.WebSocket.OPEN)) {
+      return
+    }
+
     for (let msg of App.messages) {
       if (msg.words.includes(word)) {
         App.send_message(ws, msg.text, msg.pissed)

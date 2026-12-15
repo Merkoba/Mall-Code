@@ -9,6 +9,7 @@ const Actions = {
   global_word_map: [],
   global_code_map: [],
   locks: new Map(),
+  next_id: 0,
 }
 
 Actions.lock_delay = 10
@@ -54,7 +55,15 @@ Actions.execute_file = (file, args = [], options = {}) => {
 
 Actions.run = (obj, ws, zone, value) => {
   let username = ws ? ws.username : `unknown`
-  let lock_key = `${username}_${zone}_${value}`
+
+  if (!obj.id) {
+    Actions.next_id += 1
+    obj.id = Actions.next_id
+  }
+
+  // The lock is per action, else a global action would lock out
+  // the specific action (and other globals) for the same value
+  let lock_key = `${obj.id}_${username}_${zone}_${value}`
   let now = Date.now()
 
   if (Actions.locks.has(lock_key)) {
@@ -68,7 +77,20 @@ Actions.run = (obj, ws, zone, value) => {
   }
 
   Actions.locks.set(lock_key, now + (obj.lock * 1000))
-  obj.action(ws, zone, value)
+
+  // Actions are user code, often run from timers. Don't let them kill the server
+  try {
+    let res = obj.action(ws, zone, value)
+
+    if (res && (typeof res.catch === `function`)) {
+      res.catch((error) => {
+        console.error(`Error running action:`, error)
+      })
+    }
+  }
+  catch (error) {
+    console.error(`Error running action:`, error)
+  }
 }
 
 Actions.prune_locks = () => {
@@ -196,7 +218,7 @@ Actions.register_code = (zone, word, action, args) => {
   Actions.register(Actions.code_map, zone, word, action, args)
 }
 
-Actions.register_global = (items, action, args) => {
+Actions.register_global = (items, action, args = {}) => {
   let def_args = {
     lock: Actions.lock_delay,
   }

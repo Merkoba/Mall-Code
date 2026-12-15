@@ -210,8 +210,15 @@ module.exports = (App) => {
       ws.username = App.shared.random_word(3, ephemeral_seed, true)
     }
 
-    let req_url = new URL(req.url, `http://localhost`)
-    let req_zone = req_url.searchParams.get(`zone`)
+    let req_zone
+
+    try {
+      req_zone = new URL(req.url, `http://localhost`).searchParams.get(`zone`)
+    }
+    catch (err) {
+      // Malformed request targets (like `//`) make URL throw
+      req_zone = null
+    }
 
     if (req_zone) {
       let upper_zone = req_zone.toUpperCase()

@@ -188,8 +188,15 @@ App.start_server = () => {
 
   setInterval(() => {
     if (App.zone_data_changed) {
-      App.save_zone_data()
       App.zone_data_changed = false
+
+      try {
+        App.save_zone_data()
+      }
+      catch (err) {
+        App.zone_data_changed = true
+        console.error(`Error saving data.json:`, err)
+      }
     }
   }, App.save_data_interval)
 

@@ -31,35 +31,34 @@ module.exports = (App) => {
   App.get_sekrits = () => {
     try {
       let file = App.i.path.join(App.dirname, `sekrits.json`)
-      let anomalies = {}
-
-      for (let z in App.sekrits) {
-        if (App.sekrits[z].expires) {
-          anomalies[z] = App.sekrits[z]
-        }
-      }
-
-      App.sekrits = {}
 
       if (!App.i.fs.existsSync(file)) {
         throw new Error(`sekrits.json is missing!`)
       }
 
+      // Build the new map fully before replacing the current one.
+      // The watcher can fire mid-write, and a failed parse must not
+      // wipe the sekrits and anomalies that are already loaded
       let data = JSON.parse(App.i.fs.readFileSync(file, `utf8`))
+      let sekrits = {}
 
       data.forEach(s => {
         if (s.word && s.zone) {
-          App.sekrits[s.zone.toUpperCase()] = {
-            word: s.word.toUpperCase(),
-            zone: s.zone.toUpperCase(),
+          sekrits[String(s.zone).toUpperCase()] = {
+            word: String(s.word).toUpperCase(),
+            zone: String(s.zone).toUpperCase(),
             speed: s.speed || App.shared.default_sekrit_speed,
           }
         }
       })
 
-      for (let z in anomalies) {
-        App.sekrits[z] = anomalies[z]
+      for (let z in App.sekrits) {
+        if (App.sekrits[z].expires && !sekrits[z]) {
+          sekrits[z] = App.sekrits[z]
+        }
       }
+
+      App.sekrits = sekrits
 
       for (let user in App.user_sekrits) {
         for (let user_zone of App.user_sekrits[user]) {
@@ -123,6 +122,14 @@ module.exports = (App) => {
     }
     catch (err) {
       console.error(`Error loading data.json:`, err)
+
+      // Keep the unreadable file around, the next save would overwrite it
+      try {
+        App.i.fs.copyFileSync(App.data_file, `${App.data_file}.corrupt`)
+      }
+      catch (err_2) {
+        // Nothing to preserve
+      }
     }
   }
 
@@ -139,7 +146,10 @@ module.exports = (App) => {
       cookie_secret: App.get_cookie_secret(),
     }
 
-    App.i.fs.writeFileSync(App.data_file, JSON.stringify(data_to_save, null, 2), `utf8`)
+    // Write to a temp file and rename, so a crash mid-write can't corrupt data.json
+    let tmp_file = `${App.data_file}.tmp`
+    App.i.fs.writeFileSync(tmp_file, JSON.stringify(data_to_save, null, 2), `utf8`)
+    App.i.fs.renameSync(tmp_file, App.data_file)
   }
 
   App.get_admin_data = () => {

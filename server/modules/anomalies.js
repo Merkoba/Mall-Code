@@ -32,6 +32,10 @@ module.exports = (App) => {
     let zone_name = App.shared.random_word(3, word)
     zone_name = zone_name.toUpperCase()
 
+    if (App.sekrits[zone_name]) {
+      return
+    }
+
     App.sekrits[zone_name] = {
       word: zone_name,
       zone: zone_name,
